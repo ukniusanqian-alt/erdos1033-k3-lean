@@ -31,15 +31,16 @@ classification:
   msc2020: ["05C35"]
 
 sources:
-  - title: "A 99/68 lower bound for Erdős Problem 1033 for every n (this formalization)"
+  - title: "Certified lower bounds for Erdős Problem #1033, k3/PROOF.md: Theorem 1 (exact transfer for triangle-rooted flag certificates)"
     authors:
       - "ukniusanqian-alt"
-    id: "https://github.com/ukniusanqian-alt/erdos1033-k3-lean"
-    type: "original-proof"
-    relationship: "other"
-    note: "This formalization presents a complete Lean proof of the statement: for every n, every graph on n vertices with more than n²/4 edges has a triangle whose degrees sum to more than (99/68) n. The certificates and the Lean proof were produced by an AI system (Claude Fable 5.2 in Claude Code), operated by the GitHub user ukniusanqian-alt. The formulation of the certificate is due to L. Eriksson (see the next entry). The paper version of the transfer argument is k3/PROOF.md of ukniusanqian-alt/erdos1033-bounds (see below). Larger constants obtained from certificates on 7 and 8 vertices, checked by programs outside a proof assistant, are reported in the repositories listed below."
+    id: "https://github.com/ukniusanqian-alt/erdos1033-bounds"
+    type: "repository"
+    location: "https://github.com/ukniusanqian-alt/erdos1033-bounds/blob/dcc8e42916340cf479fba5a783db709335d59cce/k3/PROOF.md: Section 2 (the certificate and the quantity val_c(H)), Section 3 (Theorem 1), Section 4 (proof of Theorem 1)"
+    relationship: "formalizes"
+    note: "This is the source of the proof. Theorem 1 of that document says: if a triangle-rooted flag certificate on N vertices with constant c is valid, that is val_c(H) ≤ -ε t(H) for every graph H on N vertices with some ε > 0, then for every n every graph on n vertices with at least n²/4 edges and at least one triangle has a triangle whose degrees sum to more than c n. Its proof averages the certificate inequality over all maps from an N-element set to the vertex set, injective or not. The Lean development formalizes that argument for two concrete certificates; it does not state Theorem 1 for a general certificate. What this development supplies beyond the source: (1) the two certificates, on 6 vertices with c = 99/68 and on 5 vertices with c = 143/100 (gen/cert_k3_N6_c99_68.json, gen/cert_k3_N5_c143.json), which were computed for this formalization and are not in the source, whose own certificates are on 7 and 8 vertices; (2) the verification of the two certificate inequalities inside the Lean kernel; (3) the resulting statements for every n, with no threshold: erdos_1033.variants.lower_99_68 and lower_99_68_of_triangle in Challenge.lean, and the corresponding statements with 143/100 in the library. The source reports larger constants (up to 11711/8000 = 1.463875 from an 8-vertex certificate) checked by exact-arithmetic programs outside a proof assistant; those are not formalized here. The source also contains the certificate file format erdos1033-k3-v1 and the exact checker verify_k3.py, a copy of which is in gen/. The source and this formalization were produced by the same AI system (Claude Fable 5.2 in Claude Code) and the same operator, the GitHub user ukniusanqian-alt; no human mathematician has checked the source. The source credits the formulation of the certificate to L. Eriksson (next entry)."
     license: "Apache-2.0"
-    author_endorsement: "n/a"
+    author_endorsement: "participated"
   - title: "Certified lower bounds on triangle degree sums in Erdős Problem #1033"
     authors:
       - "Lluis Eriksson"
@@ -60,16 +61,6 @@ sources:
     note: "Related work with a similar split of the hypotheses, not used here and not verified by us. It reports the asymptotic bound 1.447 n from a 6-vertex certificate checked by Python verifiers; its Lean file contains arithmetic lemmas and a 5-vertex certificate table with constant 143/100."
     license: "unknown"
     author_endorsement: "not-contacted"
-  - title: "Certified lower bounds for Erdős Problem #1033 (k3/PROOF.md: the triangle-rooted flag certificate, statement and complete proof)"
-    authors:
-      - "ukniusanqian-alt"
-    id: "https://github.com/ukniusanqian-alt/erdos1033-bounds"
-    type: "repository"
-    location: "https://github.com/ukniusanqian-alt/erdos1033-bounds/blob/main/k3/PROOF.md (Sections 1 to 4 and 6)"
-    relationship: "background"
-    note: "Paper proof of the transfer argument formalized here (Theorem 1: averaging the certificate inequality over all maps, injective or not), the certificate file format erdos1033-k3-v1 and the exact checker verify_k3.py, a copy of which is in gen/. That repository reports larger constants from 7- and 8-vertex certificates checked by exact-arithmetic programs; those certificates are not formalized here. Produced by the same AI system and operator as this project."
-    license: "Apache-2.0"
-    author_endorsement: "n/a"
   - title: "Degree sum for a triangle in a graph"
     authors:
       - "Genghua Fan"
@@ -120,7 +111,9 @@ status:
     with at least n²/4 edges and at least one triangle) has a triangle whose degrees sum to more
     than (99/68) n. The optimal constant is not determined: the known upper bound is about
     1.46388 n. Certificates of the same kind on 7 and 8 vertices give larger constants (see
-    the sources) and are not formalized here.
+    the first source) and are not formalized here. The proof is not original to this
+    formalization: it is Theorem 1 of the first source, specialised to a 6-vertex certificate
+    that was computed for this formalization.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
