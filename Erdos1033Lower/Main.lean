@@ -2,6 +2,7 @@ module
 
 public import Erdos1033Lower.Transfer5
 public import Erdos1033Lower.Transfer6
+public import Erdos1033Lower.Transfer7
 
 /-!
 # Erdős 1033: the lower bounds for every `n`
@@ -10,7 +11,15 @@ public import Erdos1033Lower.Transfer6
 about `SimpleGraph (Fin n)`; `not_cliqueFree_of_card_edges` is Mantel's theorem in the form used
 here.
 
-From the 6-vertex certificate (`Transfer6.lean`):
+From the 7-vertex certificate (`Transfer7.lean`):
+
+* `lower_4574_3125_of_triangle`: a graph on `n` vertices with at least `n² / 4` edges and at least
+  one triangle has a triangle whose degrees sum to more than `(4574/3125) n`
+  (`4574/3125 = 1.46368`).
+* `lower_4574_3125`: a graph on `n` vertices with more than `n² / 4` edges has a triangle whose
+  degrees sum to more than `(4574/3125) n`.
+
+From the 6-vertex certificate (`Transfer6.lean`), independently of the above:
 
 * `lower_99_68_of_triangle`: a graph on `n` vertices with at least `n² / 4` edges and at least one
   triangle has a triangle whose degrees sum to more than `(99/68) n`.
@@ -128,5 +137,24 @@ than `(99/68) n`. -/
 theorem lower_99_68 (hE : n ^ 2 < 4 * #G.edgeFinset) :
     ∃ t, G.IsNClique 3 t ∧ 99 * n < 68 * ∑ v ∈ t, G.degree v :=
   lower_99_68_of_triangle G hE.le (not_cliqueFree_of_card_edges G hE)
+
+/-- A graph on `n` vertices with at least `n² / 4` edges and at least one triangle has a triangle
+whose degrees sum to more than `(4574/3125) n`. -/
+theorem lower_4574_3125_of_triangle (hE : n ^ 2 ≤ 4 * #G.edgeFinset) (hK : ¬G.CliqueFree 3) :
+    ∃ t, G.IsNClique 3 t ∧ 4574 * n < 3125 * ∑ v ∈ t, G.degree v := by
+  refine heavy_triangle_of_matrix G 4574 3125 ?_ hE hK
+  intro A hs hi hE' htri
+  by_contra hcon
+  obtain ⟨a, b, c, habc⟩ := htri
+  refine N7.no_triangle A hs hi ?_ hE' a b c habc
+  intro a b c hab hac hbc
+  by_contra h
+  exact hcon ⟨a, b, c, hab, hac, hbc, by push_cast; exact not_le.1 h⟩
+
+/-- A graph on `n` vertices with more than `n² / 4` edges has a triangle whose degrees sum to more
+than `(4574/3125) n`. -/
+theorem lower_4574_3125 (hE : n ^ 2 < 4 * #G.edgeFinset) :
+    ∃ t, G.IsNClique 3 t ∧ 4574 * n < 3125 * ∑ v ∈ t, G.degree v :=
+  lower_4574_3125_of_triangle G hE.le (not_cliqueFree_of_card_edges G hE)
 
 end Erdos1033Lower
