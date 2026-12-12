@@ -18,7 +18,10 @@ The proof lives in `Erdos1033Lower/` (namespace `Erdos1033Lower`):
   labelled graphs on seven vertices to the checked ones;
 * `Transfer7.lean`: the exact transfer: if every triangle of a graph on `m` vertices has degree sum
   at most `(4574/3125) m` and the graph has at least `m² / 4` edges, then it has no triangle;
-* `Main.lean`: the statements for `SimpleGraph (Fin n)`.
+* `Main.lean`: the statements for `SimpleGraph (Fin n)`;
+* `Upper.lean`: an explicit blow-up of the butterfly graph on `3682 k` vertices, with more than
+  `n² / 4` edges and every triangle of degree sum at most `5390 k`;
+* `Exact.lean`: `h(3682) = 5390`, from `Main.lean` and `Upper.lean`.
 
 `Cert6.lean`, `Check6.lean`, `Transfer6.lean` contain an independent proof with the constant
 `99/68`, from a 6-vertex certificate, and `Cert5.lean`, `Check5.lean`, `Transfer5.lean` one with
@@ -56,5 +59,20 @@ theorem erdos_1033.variants.lower_99_68_of_triangle (n : ℕ) (G : SimpleGraph (
     [DecidableRel G.Adj] (hG : n ^ 2 ≤ 4 * G.edgeFinset.card) (hK : ¬G.CliqueFree 3) :
     ∃ t, G.IsNClique 3 t ∧ 99 * n < 68 * ∑ v ∈ t, G.degree v :=
   Erdos1033Lower.lower_99_68_of_triangle G hG hK
+
+open scoped Classical in
+/-- For every `k ≥ 1` there is a graph on `3682 k` vertices with more than `(3682 k)² / 4` edges in
+which every triangle has degree sum at most `5390 k`. -/
+theorem erdos_1033.variants.upper_385_263 (k : ℕ) (hk : 0 < k) :
+    ∃ G : SimpleGraph (Fin (3682 * k)), (3682 * k) ^ 2 < 4 * G.edgeFinset.card ∧
+      ∀ t, G.IsNClique 3 t → ∑ v ∈ t, G.degree v ≤ 5390 * k :=
+  Erdos1033Lower.upper_385_263 k hk
+
+/-- `h(3682) = 5390`: the largest `h` such that every graph on `3682` vertices with more than
+`3682² / 4` edges contains a triangle whose vertex degrees sum to at least `h` is `5390`. -/
+theorem erdos_1033.variants.exact_3682 :
+    IsGreatest {h : ℕ | ∀ (G : SimpleGraph (Fin 3682)) [DecidableRel G.Adj],
+      3682 ^ 2 < 4 * G.edgeFinset.card → ∃ t, G.IsNClique 3 t ∧ h ≤ ∑ v ∈ t, G.degree v} 5390 :=
+  Erdos1033Lower.exact_3682
 
 end Erdos1033

@@ -1,14 +1,20 @@
-# Erdős Problem 1033: a lower bound of 4574/3125 for every n
+# Erdős Problem 1033: a lower bound of 4574/3125 for every n, and h(3682) = 5390
 
-Lean 4 / Mathlib proof of a lower bound for a problem of Bollobás and Erdős
-([Erdős Problem #1033](https://www.erdosproblems.com/1033)).
+Lean 4 / Mathlib proofs for a problem of Bollobás and Erdős
+([Erdős Problem #1033](https://www.erdosproblems.com/1033)): a lower bound for every `n`, an upper
+bound from an explicit graph, and one exact value.
 
-Let `h(n)` be the largest number such that every graph on `n` vertices with more than `n²/4` edges
-contains a triangle whose vertex degrees sum to at least `h(n)`. Fan (J. Graph Theory 12 (1988),
-249–263) proved `h(n) ≥ (21/16) n`. The known upper bound is about `1.46388 n` (see
+For `n ≥ 3` let `h(n)` be the largest number such that every graph on `n` vertices with more than
+`n²/4` edges contains a triangle whose vertex degrees sum to at least `h(n)`. (For `n ≤ 2` no graph
+has more than `n²/4` edges, so `h(n)` is not defined.) Fan (J. Graph Theory 12 (1988), 249–263)
+proved `h(n) ≥ (21/16) n`. The known upper bound is about `1.46388 n` (see
 [erdos1033-bounds](https://github.com/ukniusanqian-alt/erdos1033-bounds)).
 
-This repository proves `h(n) > (4574/3125) n` for every `n` (`4574/3125 = 1.46368`):
+## Lower bound
+
+For every `n`, every graph on `n` vertices with more than `n²/4` edges contains a triangle whose
+vertex degrees sum to more than `(4574/3125) n` (`4574/3125 = 1.46368`). For `n ≥ 3` this says
+`h(n) > (4574/3125) n`.
 
 ```lean
 theorem Erdos1033.erdos_1033.variants.lower_4574_3125 (n : ℕ) (G : SimpleGraph (Fin n))
@@ -29,7 +35,48 @@ The library also contains independent proofs of the same two statements with sma
 `…lower_99_68_of_triangle`, also stated in `Challenge.lean`) and `143/100` from a 5-vertex
 certificate (`Erdos1033Lower.lower_143_100`, `Erdos1033Lower.lower_143_100_of_triangle`).
 
-## Proof
+## Upper bound and an exact value
+
+For every `k ≥ 1` there is a graph on `n = 3682 k` vertices with more than `n²/4` edges in which
+every triangle has degree sum at most `5390 k`, so `h(3682 k) ≤ 5390 k`
+(`5390/3682 = 385/263 = 1.4638783…`). For `k = 1` the lower bound gives a triangle of degree sum
+more than `(4574/3125) · 3682 = 5389.26…`, hence at least `5390`. Therefore `h(3682) = 5390`:
+
+```lean
+theorem Erdos1033.erdos_1033.variants.upper_385_263 (k : ℕ) (hk : 0 < k) :
+    ∃ G : SimpleGraph (Fin (3682 * k)), (3682 * k) ^ 2 < 4 * G.edgeFinset.card ∧
+      ∀ t, G.IsNClique 3 t → ∑ v ∈ t, G.degree v ≤ 5390 * k
+
+theorem Erdos1033.erdos_1033.variants.exact_3682 :
+    IsGreatest {h : ℕ | ∀ (G : SimpleGraph (Fin 3682)) [DecidableRel G.Adj],
+      3682 ^ 2 < 4 * G.edgeFinset.card → ∃ t, G.IsNClique 3 t ∧ h ≤ ∑ v ∈ t, G.degree v} 5390
+```
+
+The first statement is stated with classical decidability (`open scoped Classical in`).
+
+The graph is a blow-up of the butterfly graph (two triangles `abc` and `ade` sharing the vertex
+`a`). This construction was found on the erdosproblems.com forum (June–July 2026) and optimised in
+W. CvB, [*Optimized density argument for Erdős 1033*](https://woutercvb.github.io/Erdos1033_smalloptimization.pdf)
+(2026), with real densities and random bipartite subgraphs; the optimum of this shape is
+`1.4638772…`. `Erdos1033Lower/Upper.lean` uses integer part sizes and circulant bipartite graphs:
+parts `a, b, c, d, e` of sizes `1572 k, 910 k, 262 k, 469 k, 469 k`; all edges between `a–b`,
+`b–c`, `a–d`, `a–e`; a circulant rule joins every vertex of `a` to `114 k` of the `262 k` vertices
+of `c`, and every vertex of `d` to `142 k` of the `469 k` vertices of `e`. The degrees are
+`1962 k, 1834 k, 1594 k, 1714 k, 1714 k` and the number of edges is `3389282 k²`
+(`4|E| − n² = 4k²`). A triangle has one vertex in each of `a, b, c` or one in each of `a, d, e`;
+in both cases its degree sum is `5390 k`.
+
+The file is taken from `constructions/Erdos1033Better.lean` of
+[erdos1033-bounds](https://github.com/ukniusanqian-alt/erdos1033-bounds); the exact value
+`h(3682) = 5390` is the corollary in Section 7 of `k3/PROOF.md` there. An earlier Lean proof with
+smaller parameters (`n = 668 k`, ratio `978/668`) is registered as
+[PALOMAR-2026-11-03-000006](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-03-000006).
+
+The exact value holds because the two bounds differ by less than `1` at `n = 3682`. It does not
+determine the optimal constant: `inf h(n)/n` over `n ≥ 3` is only known to lie between `1.46368`
+(this repository; `1.463875` outside Lean) and `1.4638773`.
+
+## Proof of the lower bound
 
 The argument is Theorem 1 of `k3/PROOF.md` in
 [ukniusanqian-alt/erdos1033-bounds](https://github.com/ukniusanqian-alt/erdos1033-bounds),
@@ -79,6 +126,13 @@ was recomputed with smaller integers (see "Certificates and generators").
    therefore has a triangle of degree sum more than `(4574/3125) n`; a graph with more than `n²/4`
    edges has a triangle by Mantel's theorem (`Erdos1033Lower/Basic.lean`).
 
+6. **Upper bound and exact value** (`Erdos1033Lower/Upper.lean`, `Erdos1033Lower/Exact.lean`). The
+   degrees of the blow-up are computed by counting in the circulant rules; the number of edges
+   follows from the degree sum; a triangle meets three parts that are pairwise adjacent in the
+   butterfly graph, which bounds its degree sum (`Butterfly.triangle_sum_le`). The graph is moved
+   to `Fin (3682 k)` by a bijection (`upper_385_263`). `exact_3682` combines `upper_385_263` for
+   `k = 1` with `lower_4574_3125` for `n = 3682`.
+
 `Cert6.lean`, `Check6.lean` and `Transfer6.lean` do the same with a 6-vertex certificate and the
 constant `99/68`, without tables: the kernel evaluates the integer weight for 325 labelled graphs
 and the 720 relabellings. `Cert5.lean`, `Check5.lean` and `Transfer5.lean` do the same with a
@@ -94,8 +148,8 @@ lake env lean check/Axioms.lean
 ```
 
 Lean 4.35.0, Mathlib v4.35.0. The last command prints
-`[propext, Classical.choice, Quot.sound]` for the six theorems (its output is recorded in
-`check/axioms.txt`). There is no `sorry` outside `Challenge.lean`, which states the four theorems
+`[propext, Classical.choice, Quot.sound]` for the eight theorems (its output is recorded in
+`check/axioms.txt`). There is no `sorry` outside `Challenge.lean`, which states the six theorems
 of the namespace `Erdos1033.erdos_1033.variants` with Mathlib imports only. Once Mathlib is
 available, building the files of this repository takes about two minutes on eight threads (eight
 to nine minutes of processor time). No module takes more than half a minute: the 7-vertex check is
@@ -131,7 +185,9 @@ No proof depends on Python.
 
 The certificates, the argument and the Lean proof were produced by an AI system (Claude Fable 5.2,
 Anthropic, in Claude Code), operated by the GitHub user `ukniusanqian-alt`. No human mathematician
-has checked the argument; it is checked by Lean. The optimal constant is open.
+has checked the argument; it is checked by Lean. The optimal constant is open. The construction of
+the upper bound is not ours (see "Credit and related work"); the integer parameters and the
+circulant rules are.
 
 ## Credit and related work
 
@@ -142,13 +198,18 @@ has checked the argument; it is checked by Lean. The optimal constant is open.
   conclusion is a statement about the triangle density. His repository reports `(117/80) n` for
   very large `n` from a 7-vertex certificate, `(2911/2000) n` from a 6-vertex certificate, and
   `(663/500) n` for `n ≥ 4.2·10⁷` with a Lean proof.
+- The butterfly blow-up of the upper bound: erdosproblems.com
+  [forum thread](https://www.erdosproblems.com/forum/thread/1033) (June–July 2026) and W. CvB,
+  [*Optimized density argument for Erdős 1033*](https://woutercvb.github.io/Erdos1033_smalloptimization.pdf)
+  (2026). `Upper.lean` uses that construction with integer parameters.
 - R. Arun, [erdos-1033-triangle-degree](https://github.com/rohanarun/erdos-1033-triangle-degree)
   (4 December 2026): `1.447 n` asymptotically from a 6-vertex certificate checked outside Lean; its
   Lean file contains a 5-vertex certificate table with constant `143/100`.
 - [ukniusanqian-alt/erdos1033-bounds](https://github.com/ukniusanqian-alt/erdos1033-bounds):
   the paper proof formalized here (`k3/PROOF.md`), its own 7-vertex certificate with the constant
   `4574/3125`, and certificates on 8 vertices with larger constants (up to `1.463875`), checked by
-  exact-arithmetic programs and not formalized.
+  exact-arithmetic programs and not formalized. Also the source of `Upper.lean`
+  (`constructions/Erdos1033Better.lean`) and of the corollary `h(3682) = 5390`.
 - [ukniusanqian-alt/erdos1033-lower-lean](https://github.com/ukniusanqian-alt/erdos1033-lower-lean):
   an earlier Lean proof of `(7/5) n` for `n ≥ 2000`.
 - G. Fan, *Degree sum for a triangle in a graph*, J. Graph Theory 12 (1988), 249–263:

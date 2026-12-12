@@ -1,3 +1,3 @@
 module
 
-public import Erdos1033Lower.Main
+public import Erdos1033Lower.Exact

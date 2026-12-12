@@ -2,14 +2,20 @@
 version: "v0.4"
 
 project:
-  name: "Erdős Problem 1033: a triangle of degree sum more than 4574n/3125 in every graph with more than n²/4 edges, for every n"
+  name: "Erdős Problem 1033: a triangle of degree sum more than 4574n/3125 in every graph with more than n²/4 edges, for every n, and the exact value h(3682) = 5390"
   description: >-
-    Lean 4 / Mathlib proof of a lower bound for a problem of Bollobás and Erdős. Let h(n) be the
+    Lean 4 / Mathlib proofs for a problem of Bollobás and Erdős. For n ≥ 3 let h(n) be the
     largest number such that every graph on n vertices with more than n²/4 edges contains a
-    triangle whose vertex degrees sum to at least h(n). Fan (1988) proved h(n) ≥ (21/16) n. This
-    project proves h(n) > (4574/3125) n for every n (4574/3125 = 1.46368), with no lower threshold
-    on n: every graph on n vertices with at least n²/4 edges and at least one triangle has a
-    triangle whose degrees sum to more than (4574/3125) n. The proof uses a 7-vertex flag-algebra
+    triangle whose vertex degrees sum to at least h(n); for n ≤ 2 no graph has more than n²/4
+    edges and h(n) is not defined. Fan (1988) proved h(n) ≥ (21/16) n. This project proves, for
+    every n and with no lower threshold on n, that every graph on n vertices with more than n²/4
+    edges (more generally: with at least n²/4 edges and at least one triangle) has a triangle
+    whose degrees sum to more than (4574/3125) n, where 4574/3125 = 1.46368. For n ≥ 3 this says
+    h(n) > (4574/3125) n. It also proves an upper bound from an explicit graph: for every k ≥ 1
+    there is a graph on 3682 k vertices with more than n²/4 edges in which every triangle has
+    degree sum at most 5390 k (a blow-up of the butterfly graph with integer part sizes and
+    circulant bipartite graphs; 5390/3682 = 385/263 = 1.4638783…). The two bounds differ by less
+    than 1 at n = 3682, which gives the exact value h(3682) = 5390. The lower bound uses a 7-vertex flag-algebra
     certificate in the formulation of L. Eriksson (the edge hypothesis is used inside the
     certificate, the degree-sum hypothesis is multiplied by sums of squares of triangle-rooted
     flags, and the conclusion is that the triangle density vanishes). The certificate inequality
@@ -38,11 +44,31 @@ sources:
       - "ukniusanqian-alt"
     id: "https://github.com/ukniusanqian-alt/erdos1033-bounds"
     type: "repository"
-    location: "https://github.com/ukniusanqian-alt/erdos1033-bounds/blob/dcc8e42916340cf479fba5a783db709335d59cce/k3/PROOF.md: Section 2 (the certificate and the quantity val_c(H)), Section 3 (Theorem 1), Section 4 (proof of Theorem 1)"
+    location: "https://github.com/ukniusanqian-alt/erdos1033-bounds/blob/e0942c81704e7824d62fbb95a70d0752f0d4a210/k3/PROOF.md: Section 2 (the certificate and the quantity val_c(H)), Section 3 (Theorem 1), Section 4 (proof of Theorem 1), Section 7 (Corollary: an exact value)"
     relationship: "formalizes"
-    note: "This is the source of the proof. Theorem 1 of that document says: if a triangle-rooted flag certificate on N vertices with constant c is valid, that is val_c(H) ≤ -ε t(H) for every graph H on N vertices with some ε > 0, then for every n every graph on n vertices with at least n²/4 edges and at least one triangle has a triangle whose degrees sum to more than c n. Its proof averages the certificate inequality over all maps from an N-element set to the vertex set, injective or not. The Lean development formalizes that argument for three concrete certificates; it does not state Theorem 1 for a general certificate. The constant 4574/3125 = 1.46368 is also not new: it is the constant of the source's own 7-vertex certificate (k3/certs/cert_k3_N7_c146368.json), which the source checks with exact-arithmetic programs outside a proof assistant. What this development supplies beyond the source: (1) the certificate files that are checked in Lean. New in this development is gen/cert_k3_N7_c4574_3125.json, a 7-vertex certificate with the same constant 4574/3125 as the source's 7-vertex certificate but not the same file: it was recomputed for this formalization from the same semidefinite program (with one sum-of-squares multiplier of the degree-sum hypothesis per 4-vertex type instead of one per choice of the triangle inside the type) and rounded to 36-bit integers, so that it has 44 blocks with 515 factor columns and margin about 3.56e-10, where the source's file has 52 blocks with 1460 factor columns, 60-bit integers and margin about 5.67e-10; the source's file is not used. The 6-vertex certificate with c = 99/68 and the 5-vertex certificate with c = 143/100 (gen/cert_k3_N6_c99_68.json, gen/cert_k3_N5_c143.json) were computed for an earlier version of this formalization and are not in the source either; (2) the verification of the three certificate inequalities inside the Lean kernel; (3) the resulting statements for every n, with no threshold: erdos_1033.variants.lower_4574_3125 and lower_4574_3125_of_triangle (and the same with 99_68) in Challenge.lean, and the corresponding statements with 143/100 in the library. The source reports larger constants (up to 11711/8000 = 1.463875 from an 8-vertex certificate) checked by exact-arithmetic programs outside a proof assistant; those are not formalized here. The source also contains the certificate file format erdos1033-k3-v1 and the exact checker verify_k3.py, a copy of which is in gen/. The source and this formalization were produced by the same AI system (Claude Fable 5.2 in Claude Code) and the same operator, the GitHub user ukniusanqian-alt; no human mathematician has checked the source. The source credits the formulation of the certificate to L. Eriksson (next entry)."
+    note: "This is the source of the proof. Theorem 1 of that document says: if a triangle-rooted flag certificate on N vertices with constant c is valid, that is val_c(H) ≤ -ε t(H) for every graph H on N vertices with some ε > 0, then for every n every graph on n vertices with at least n²/4 edges and at least one triangle has a triangle whose degrees sum to more than c n. Its proof averages the certificate inequality over all maps from an N-element set to the vertex set, injective or not. The Lean development formalizes that argument for three concrete certificates; it does not state Theorem 1 for a general certificate. The constant 4574/3125 = 1.46368 is also not new: it is the constant of the source's own 7-vertex certificate (k3/certs/cert_k3_N7_c146368.json), which the source checks with exact-arithmetic programs outside a proof assistant. What this development supplies beyond the source: (1) the certificate files that are checked in Lean. New in this development is gen/cert_k3_N7_c4574_3125.json, a 7-vertex certificate with the same constant 4574/3125 as the source's 7-vertex certificate but not the same file: it was recomputed for this formalization from the same semidefinite program (with one sum-of-squares multiplier of the degree-sum hypothesis per 4-vertex type instead of one per choice of the triangle inside the type) and rounded to 36-bit integers, so that it has 44 blocks with 515 factor columns and margin about 3.56e-10, where the source's file has 52 blocks with 1460 factor columns, 60-bit integers and margin about 5.67e-10; the source's file is not used. The 6-vertex certificate with c = 99/68 and the 5-vertex certificate with c = 143/100 (gen/cert_k3_N6_c99_68.json, gen/cert_k3_N5_c143.json) were computed for an earlier version of this formalization and are not in the source either; (2) the verification of the three certificate inequalities inside the Lean kernel; (3) the resulting statements for every n, with no threshold: erdos_1033.variants.lower_4574_3125 and lower_4574_3125_of_triangle (and the same with 99_68) in Challenge.lean, and the corresponding statements with 143/100 in the library. The source reports larger constants (up to 11711/8000 = 1.463875 from an 8-vertex certificate) checked by exact-arithmetic programs outside a proof assistant; those are not formalized here. The corollary h(3682) = 5390 of Section 7 of the source is formalized as erdos_1033.variants.exact_3682; the source derives it from its 8-vertex or 7-vertex certificate and the explicit graph of the next entry, and the Lean proof derives it from lower_4574_3125 (7-vertex certificate) and upper_385_263. The source also contains the certificate file format erdos1033-k3-v1 and the exact checker verify_k3.py, a copy of which is in gen/. The source and this formalization were produced by the same AI system (Claude Fable 5.2 in Claude Code) and the same operator, the GitHub user ukniusanqian-alt; no human mathematician has checked the source. The source credits the formulation of the certificate to L. Eriksson (next entry)."
     license: "Apache-2.0"
     author_endorsement: "participated"
+  - title: "Certified lower bounds for Erdős Problem #1033, constructions/Erdos1033Better.lean and constructions/verify_upper_3682.py: an explicit graph family on 3682 t vertices"
+    authors:
+      - "ukniusanqian-alt"
+    id: "https://github.com/ukniusanqian-alt/erdos1033-bounds"
+    type: "repository"
+    location: "https://github.com/ukniusanqian-alt/erdos1033-bounds/blob/e0942c81704e7824d62fbb95a70d0752f0d4a210/constructions/Erdos1033Better.lean (theorem butterfly_family); the same family is checked with integers by constructions/verify_upper_3682.py"
+    relationship: "adapts"
+    note: "Source of Erdos1033Lower/Upper.lean and of the statement erdos_1033.variants.upper_385_263. The source file is a stand-alone Lean file by the same AI system and operator, not part of a Lake project and not registered before. Upper.lean is that file with the following changes: the namespace, the name of the scale parameter in the final statement, a local decidability instance in place of a global open scoped Classical, the removal of an unused tactic, and the removal of the part that derives the negative answer to the main question of Problem 1033 (that part is not needed here). The graph: parts a, b, c, d, e of sizes 1572 t, 910 t, 262 t, 469 t, 469 t; all edges a-b, b-c, a-d, a-e; every vertex of a is joined to 114 t of the 262 t vertices of c and every vertex of d to 142 t of the 469 t vertices of e, by circulant rules. The integer parameters and the circulant rules were chosen by the AI system; the shape of the construction is not ours (next entry)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Optimized density argument for Erdős 1033"
+    authors:
+      - "Wouter CvB"
+    id: "https://woutercvb.github.io/Erdos1033_smalloptimization.pdf"
+    type: "note"
+    location: "https://woutercvb.github.io/Erdos1033_smalloptimization.pdf (July 27, 2026), Lemma 1"
+    relationship: "adapts"
+    note: "Source of the construction behind the upper bound. The note blows up the butterfly graph with real densities and random bipartite subgraphs and optimises the densities (constant 1.463878). Upper.lean uses the same graph with integer part sizes (a = 6c) and explicit circulant bipartite rules, which gives 5390/3682 = 385/263 = 1.4638783…, about 1.1e-6 above the optimum of this shape. The first butterfly blow-up was posted on the erdosproblems.com forum thread of the problem (last entry of this list) in June 2026."
+    license: "unknown"
+    author_endorsement: "not-contacted"
   - title: "Certified lower bounds on triangle degree sums in Erdős Problem #1033"
     authors:
       - "Lluis Eriksson"
@@ -89,6 +115,8 @@ sources:
         role: "problem-proposer"
       - name: "Paul Erdős"
         role: "problem-proposer"
+      - name: "Rickyc"
+        role: "first butterfly blow-up construction (forum, with ChatGPT)"
     id: "https://www.erdosproblems.com/1033"
     type: "web post"
     location: "https://www.erdosproblems.com/forum/thread/1033"
@@ -105,7 +133,7 @@ related_formalizations:
     note: "Earlier Lean proof by the same AI system and operator (registered as PALOMAR-2026-12-04-000048): (7/5) n for n ≥ 2000, from a 5-vertex certificate in an older formulation and a vertex-deletion lemma. The statement proved here has a larger constant, a strict inequality and no threshold on n."
   - id: "https://github.com/ukniusanqian-alt/erdos654-lean"
     relationship: "other"
-    note: "Contains a Lean proof of erdos_1033 (the negative answer to the question about 2(√3 - 1)), an upper-bound construction. Independent of this project."
+    note: "Contains a Lean proof of erdos_1033 (the negative answer to the question about 2(√3 - 1)), registered as PALOMAR-2026-11-03-000006: the same butterfly blow-up with smaller parameters (668 t vertices, every triangle of degree sum 978 t, ratio 978/668 = 1.46407…). Erdos1033Lower/Upper.lean of this project follows the same plan with the parameters 3682 t and 5390 t; no file is shared."
 
 status:
   scope: >-
@@ -117,7 +145,13 @@ status:
     constant is original to this formalization: the proof is Theorem 1 of the first source,
     specialised to a 7-vertex certificate, and 4574/3125 is the constant of the source's 7-vertex
     certificate. The certificate file checked in Lean was recomputed for this formalization with
-    smaller integers; the kernel-checked proof for every n is what is new.
+    smaller integers; the kernel-checked proof for every n is what is new. Also proves that for
+    every k ≥ 1 there is a graph on 3682 k vertices with more than n²/4 edges in which every
+    triangle has degree sum at most 5390 k, and that h(3682) = 5390 (the largest h such that
+    every graph on 3682 vertices with more than 3682²/4 edges has a triangle of degree sum at
+    least h). The construction is the butterfly blow-up of the forum thread and of W. CvB's note,
+    with integer parameters; the exact value is a corollary stated in the first source. No other
+    exact value of h(n) is proved, and the limit of h(n)/n is not determined.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -132,12 +166,12 @@ automation:
         wall_time: "under 1 day"
         spend_usd: "subscription-based"
         hardware: "local machine"
-      prompting_notes: "The agent was asked to formalize Theorem 1 of k3/PROOF.md (ukniusanqian-alt/erdos1033-bounds) for small certificates, with a statement valid for every n and a constant as large as the kernel check allows; then to extend the 6-vertex proof to a 7-vertex certificate while keeping the kernel check short."
+      prompting_notes: "The agent was asked to formalize Theorem 1 of k3/PROOF.md (ukniusanqian-alt/erdos1033-bounds) for small certificates, with a statement valid for every n and a constant as large as the kernel check allows; then to extend the 6-vertex proof to a 7-vertex certificate while keeping the kernel check short; then to add the explicit upper construction and the exact value h(3682) = 5390."
   spend_usd: "subscription-based"
   notes: "The certificates, the transfer argument and the Lean proof were produced by an AI system (Claude Fable 5.2 in Claude Code) operated by the GitHub user ukniusanqian-alt. No human mathematician has checked the argument; it is checked by Lean. The certificate data in Erdos1033Lower/Cert7*.lean, the lists in Erdos1033Lower/Sym7.lean and Erdos1033Lower/Enum7.lean and the files Erdos1033Lower/Check7*.lean are generated by gen/gen_cert7.py from gen/cert_k3_N7_c4574_3125.json; Erdos1033Lower/Cert6.lean and Erdos1033Lower/Cert5.lean are generated by gen/gen_cert6.py and gen/gen_cert5.py from gen/cert_k3_N6_c99_68.json and gen/cert_k3_N5_c143.json; no proof depends on Python."
 
 fidelity:
-  divergences: "The Lean proof follows Theorem 1 of k3/PROOF.md (ukniusanqian-alt/erdos1033-bounds) specialised to a 7-vertex certificate with eight families of multipliers (sums of squares with five, three and one labelled vertices; linear and sum-of-squares multipliers of the degree-sum hypothesis; linear multipliers and two kinds of sum-of-squares multipliers of the edge hypothesis). It works with labelled graphs throughout: the certificate weight is a function of the 21 adjacency bits of a labelled 7-vertex graph, and multipliers indexed by unlabelled graphs or flags are given as tables on labelled ones. The weight is invariant under exchanging the last two vertices, so the sum over the 5040 relabellings is twice the sum over the 2520 relabellings p with p(5) < p(6); the kernel evaluates the latter. For the kernel, every Gram form is also given as a table of natural numbers (the Gram value plus a fixed offset); each table is checked against its integer factor inside the kernel, so the positivity argument still uses the factors. Instead of a list of isomorphism classes, the kernel check covers the 1044 labelled graphs with the smallest code in their isomorphism class; the other labelled graphs are handled by induction on the code, using that the symmetrised weight is invariant under relabelling: a graph either fails a test (some transposition of two of the first k vertices decreases the code of the graph on the first k vertices) or is one of 2114 graphs for which a relabelling with a smaller code is supplied as data and checked in the kernel. The margin ε of the certificate inequality is taken to be 1/D, where D is the common denominator of the certificate. The independent proofs with 99/68 (6 vertices, 325 labelled graphs, 720 relabellings) and 143/100 (5 vertices) follow the same plan without tables."
+  divergences: "The Lean proof follows Theorem 1 of k3/PROOF.md (ukniusanqian-alt/erdos1033-bounds) specialised to a 7-vertex certificate with eight families of multipliers (sums of squares with five, three and one labelled vertices; linear and sum-of-squares multipliers of the degree-sum hypothesis; linear multipliers and two kinds of sum-of-squares multipliers of the edge hypothesis). It works with labelled graphs throughout: the certificate weight is a function of the 21 adjacency bits of a labelled 7-vertex graph, and multipliers indexed by unlabelled graphs or flags are given as tables on labelled ones. The weight is invariant under exchanging the last two vertices, so the sum over the 5040 relabellings is twice the sum over the 2520 relabellings p with p(5) < p(6); the kernel evaluates the latter. For the kernel, every Gram form is also given as a table of natural numbers (the Gram value plus a fixed offset); each table is checked against its integer factor inside the kernel, so the positivity argument still uses the factors. Instead of a list of isomorphism classes, the kernel check covers the 1044 labelled graphs with the smallest code in their isomorphism class; the other labelled graphs are handled by induction on the code, using that the symmetrised weight is invariant under relabelling: a graph either fails a test (some transposition of two of the first k vertices decreases the code of the graph on the first k vertices) or is one of 2114 graphs for which a relabelling with a smaller code is supplied as data and checked in the kernel. The margin ε of the certificate inequality is taken to be 1/D, where D is the common denominator of the certificate. The independent proofs with 99/68 (6 vertices, 325 labelled graphs, 720 relabellings) and 143/100 (5 vertices) follow the same plan without tables. Upper bound: W. CvB's note uses real densities and random bipartite subgraphs; Erdos1033Lower/Upper.lean uses integer part sizes and circulant rules (a vertex i of one side is joined to j of the other side iff (i + j) mod m < K), so that all degrees are exact and no probabilistic argument is needed. The statement upper_385_263 is about SimpleGraph (Fin (3682 * k)) and is stated with classical decidability of adjacency (open scoped Classical in), because it asserts the existence of a graph; the graph is built on a sum type and moved to Fin (3682 * k) by a bijection. The exact value is stated as IsGreatest of the set of all h such that every graph on Fin 3682 with a decidable adjacency relation and more than 3682²/4 edges has a 3-clique of degree sum at least h."
 
 review:
   status: "self-assessed"
@@ -158,6 +192,16 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "For every n, every graph on Fin n with n² ≤ 4 e(G) that is not triangle-free has a 3-clique t with 4574 n < 3125 Σ_{v ∈ t} deg v."
+    - source: "Upper bound from an explicit graph on 3682 k vertices (butterfly blow-up with integer parameters)"
+      lean: "Erdos1033.erdos_1033.variants.upper_385_263"
+      module: "Challenge"
+      status: "proved"
+      note: "For every k ≥ 1 there is a graph on Fin (3682 k) with (3682 k)² < 4 e(G) in which every 3-clique t has Σ_{v ∈ t} deg v ≤ 5390 k."
+    - source: "k3/PROOF.md of erdos1033-bounds, Section 7, Corollary (an exact value): h(3682) = 5390"
+      lean: "Erdos1033.erdos_1033.variants.exact_3682"
+      module: "Challenge"
+      status: "proved"
+      note: "5390 is the greatest h such that every graph on Fin 3682 with 3682² < 4 e(G) has a 3-clique t with h ≤ Σ_{v ∈ t} deg v."
     - source: "The weaker bound with 99/68, kept because it has an independent proof from a 6-vertex certificate"
       lean: "Erdos1033.erdos_1033.variants.lower_99_68"
       module: "Challenge"
@@ -169,4 +213,4 @@ alignment:
       status: "proved"
       note: "For every n, every graph on Fin n with n² ≤ 4 e(G) that is not triangle-free has a 3-clique t with 99 n < 68 Σ_{v ∈ t} deg v."
 
-acknowledgements: "Mathlib; L. Eriksson for the certificate formulation; google-deepmind/formal-conjectures for the shape of the statement; erdosproblems.com; the CSDP semidefinite programming solver, used to find the certificates."
+acknowledgements: "Mathlib; L. Eriksson for the certificate formulation; the erdosproblems.com forum and W. CvB's note for the construction of the upper bound; google-deepmind/formal-conjectures for the shape of the statement; erdosproblems.com; the CSDP semidefinite programming solver, used to find the certificates."

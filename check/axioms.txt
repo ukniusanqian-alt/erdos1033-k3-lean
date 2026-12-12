@@ -2,5 +2,7 @@
 'Erdos1033.erdos_1033.variants.lower_4574_3125_of_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos1033.erdos_1033.variants.lower_99_68' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos1033.erdos_1033.variants.lower_99_68_of_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1033.erdos_1033.variants.upper_385_263' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos1033.erdos_1033.variants.exact_3682' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos1033Lower.lower_143_100' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos1033Lower.lower_143_100_of_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
