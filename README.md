@@ -10,6 +10,12 @@ has more than `n²/4` edges, so `h(n)` is not defined.) Fan (J. Graph Theory 12 
 proved `h(n) ≥ (21/16) n`. The known upper bound is about `1.46388 n` (see
 [erdos1033-bounds](https://github.com/ukniusanqian-alt/erdos1033-bounds)).
 
+The statements of `Challenge.lean` are registered with Palomar as
+[PALOMAR-2026-12-11-000012](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000012).
+Version 1 holds the `99/68` statements, version 2 adds the `4574/3125` statements (commit
+`89f15b5`), and version 3, registered on 14 December 2026 from commit `342e35c`, adds the upper
+bound and the exact value.
+
 ## Lower bound
 
 For every `n`, every graph on `n` vertices with more than `n²/4` edges contains a triangle whose
